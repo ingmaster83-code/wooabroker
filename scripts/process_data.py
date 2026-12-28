@@ -33,6 +33,12 @@ DONG_TOKEN = re.compile(r"^[가-힣][가-힣0-9]*(?:동|읍|면)$|^[가-힣]+\d+
 ROAD_RE = re.compile(r"([가-힣0-9]+(?:대로|로|길))(?:\d+번길)?\s*\d")
 ROAD_BASE_RE = re.compile(r"([가-힣0-9]+(?:대로|로|길))")
 
+# 비노출 요청이 온 전화번호: (개설등록번호, 번호). 원본을 다시 받아도 되살아나지 않게 여기서 지운다.
+# 번호가 바뀌면(다른 번호로 갱신되면) 새 번호는 그대로 표시한다.
+PHONE_EXCLUDE = {
+    ("41273-2024-00035", "031-8042-2029"),  # 2026-12-28 요청: 현재 다른 업체가 쓰는 번호
+}
+
 
 def clean(s):
     return re.sub(r"\s+", " ", (s or "").strip())
@@ -164,7 +170,7 @@ def main():
             "road": road,
             "lot": lot,
             "roadName": road_name(road) or "",
-            "tel": clean(d.get("TELNO")),
+            "tel": "" if (reg, clean(d.get("TELNO"))) in PHONE_EXCLUDE else clean(d.get("TELNO")),
             "regDate": clean(d.get("ESTBL_REG_YMD")),
             "ddc": clean(d.get("DDC_JOIN_YN")),
             "rep": clean(d.get("RPRSV_NM")),
